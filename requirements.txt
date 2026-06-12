@@ -1,0 +1,6 @@
+aiogram==3.28.2
+ccxt==4.5.56
+numpy
+pandas
+scipy
+ta==0.11.0
