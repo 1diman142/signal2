@@ -531,6 +531,7 @@ async def main():
     if PROXY_URL:
         session = AiohttpSession(proxy=PROXY_URL)
     bot = Bot(token=TELEGRAM_TOKEN, session=session)
+    await bot.delete_webhook(drop_pending_updates=False)
     dp = Dispatcher()
     sub_manager = SubscriptionManager()
 
