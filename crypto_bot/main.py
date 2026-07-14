@@ -137,6 +137,19 @@ def format_price(value):
         return f"{value:.6f}".rstrip('0').rstrip('.')
     return f"{value:.10f}".rstrip('0').rstrip('.')
 
+def get_ticker_price(ticker):
+    for key in ('last', 'close'):
+        value = ticker.get(key)
+        if value is not None:
+            return float(value)
+
+    bid = ticker.get('bid')
+    ask = ticker.get('ask')
+    if bid is not None and ask is not None:
+        return (float(bid) + float(ask)) / 2
+
+    return None
+
 def get_trend_condition(df):
     if len(df) < 200:
         return 'neutral'
@@ -409,11 +422,13 @@ async def market_analyzer_loop(bot: Bot, sub_manager: SubscriptionManager):
             symbol = item["symbol"]
             symbol_name = item["name"]
             try:
-                ticker = exchange.fetch_ticker(symbol)
-                price = float(ticker['last'])
                 data = analyze_timeframes(symbol)
                 if data is None:
                     continue
+                ticker = exchange.fetch_ticker(symbol)
+                price = get_ticker_price(ticker)
+                if price is None:
+                    price = float(data['15m']['close'].iloc[-1])
                 signal = generate_trade_signal(data, price, symbol_name)
                 if signal:
                     now = time.time()
